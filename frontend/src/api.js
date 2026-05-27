@@ -14,6 +14,8 @@ export const endpoints = {
   vouchers: '/vouchers',
   billWise: '/bill-wise-details',
   tds: '/tds-masters',
+  stTypes: '/st-type-masters',
+  profitLossSettings: '/profit-loss-settings',
   reverseCharge: '/reverse-charge-masters',
   salesTaxForms: '/sales-tax-forms',
   closingStock: '/closing-stock',

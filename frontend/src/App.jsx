@@ -17,6 +17,7 @@ import MastersScreen from './screens/MastersScreen'
 import PaymentBankScreen from './screens/PaymentBankScreen'
 import PaymentCashScreen from './screens/PaymentCashScreen'
 import ProfitLossScreen from './screens/ProfitLossScreen'
+import ProvisionsScreen from './screens/ProvisionsScreen'
 import ReceiptBankScreen from './screens/ReceiptBankScreen'
 import ReceiptCashScreen from './screens/ReceiptCashScreen'
 import ReportsFromToDateScreen from './screens/ReportsFromToDateScreen'
@@ -72,6 +73,7 @@ function App() {
       {active === 'receiptCash' && <ReceiptCashScreen {...commonProps} />}
       {active === 'receiptBank' && <ReceiptBankScreen {...commonProps} />}
       {active === 'journalVoucher' && <JournalVoucherScreen {...commonProps} />}
+      {active === 'provisions' && <ProvisionsScreen {...commonProps} />}
       {active === 'contraEntry' && <ContraEntryScreen {...commonProps} />}
       {active === 'debitNote' && <DebitNoteScreen {...commonProps} />}
       {active === 'creditNote' && <CreditNoteScreen {...commonProps} />}

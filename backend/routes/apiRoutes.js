@@ -6,6 +6,8 @@ const {
   Ledger,
   BillWiseDetail,
   TdsMaster,
+  StTypeMaster,
+  ProfitLossSetting,
   ReverseChargeMaster,
   SalesTaxForm,
   ClosingStock,
@@ -50,7 +52,10 @@ mountCrud(
   "/ledger-groups",
   createCrudController({
     model: LedgerGroup,
-    include: [{ model: BsMainGroup, as: "negativeMainGroup" }],
+    include: [
+      { model: BsMainGroup, as: "negativeMainGroup" },
+      { model: BsMainGroup, as: "accountMainGroup" },
+    ],
     searchableFields: ["group_name", "acc_group_name"],
   })
 );
@@ -91,7 +96,27 @@ mountCrud(
     model: TdsMaster,
     include: [{ model: Ledger, as: "accountHead", include: ledgerInclude }],
     searchableFields: ["tds_name", "section_code"],
-    numericFields: ["tds_percentage", "sc_percentage", "cess_percentage"],
+    numericFields: ["tds_percentage", "sc_percentage", "cess_percentage", "hs_cess_percentage"],
+  })
+);
+
+mountCrud(
+  "/st-type-masters",
+  createCrudController({
+    model: StTypeMaster,
+    include: [{ model: Ledger, as: "accountHead", include: ledgerInclude }],
+    searchableFields: ["st_type_name", "section_code"],
+    numericFields: ["code", "tax_percentage", "sc_percentage", "cess_percentage", "hs_cess_percentage"],
+  })
+);
+
+mountCrud(
+  "/profit-loss-settings",
+  createCrudController({
+    model: ProfitLossSetting,
+    include: [{ model: Ledger, as: "ledger", include: ledgerInclude }],
+    searchableFields: ["description"],
+    numericFields: ["sl_no_1", "sl_no"],
   })
 );
 
@@ -100,11 +125,17 @@ mountCrud(
   createCrudController({
     model: ReverseChargeMaster,
     include: [
+      { model: Ledger, as: "roundOffLedger", include: ledgerInclude },
+      { model: Ledger, as: "lorryFreightLedger", include: ledgerInclude },
       { model: Ledger, as: "sgstLedger", include: ledgerInclude },
       { model: Ledger, as: "cgstLedger", include: ledgerInclude },
       { model: Ledger, as: "igstLedger", include: ledgerInclude },
+      { model: Ledger, as: "creditSgstLedger", include: ledgerInclude },
+      { model: Ledger, as: "creditCgstLedger", include: ledgerInclude },
+      { model: Ledger, as: "creditIgstLedger", include: ledgerInclude },
     ],
     searchableFields: ["purchase_type"],
+    numericFields: ["code"],
   })
 );
 

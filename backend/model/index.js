@@ -135,6 +135,11 @@ const LedgerGroup = sequelize.define(
       type: DataTypes.STRING(100),
       allowNull: true,
     },
+    acc_group_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: { model: "bs_main_groups", key: "id" },
+    },
     sl_no: {
       type: DataTypes.INTEGER,
       allowNull: true,
@@ -155,6 +160,7 @@ const LedgerGroup = sequelize.define(
     tableName: "ledger_groups",
     indexes: [
       { fields: ["code"], unique: true },
+      { fields: ["acc_group_id"] },
       { fields: ["if_negative_group_id"] },
     ],
   }
@@ -229,6 +235,13 @@ const Ledger = sequelize.define(
     pan_no: DataTypes.STRING(50),
     gst_no: DataTypes.STRING(50),
     phone: DataTypes.STRING(50),
+    fax: DataTypes.STRING(50),
+    website: DataTypes.STRING(150),
+    account_no: DataTypes.STRING(100),
+    contact_person: DataTypes.STRING(100),
+    cell_no: DataTypes.STRING(50),
+    delivery_address: DataTypes.TEXT,
+    voucher_description: DataTypes.STRING(255),
     email: {
       type: DataTypes.STRING(100),
       allowNull: true,
@@ -269,6 +282,7 @@ const Voucher = sequelize.define(
     voucher_type: {
       type: DataTypes.ENUM(
         "JV",
+        "PROVISION",
         "PAYMENT_CASH",
         "PAYMENT_BANK",
         "RECEIPT_CASH",
@@ -422,6 +436,12 @@ const TdsMaster = sequelize.define(
       defaultValue: 0,
       validate: { min: 0 },
     },
+    hs_cess_percentage: {
+      type: DataTypes.DECIMAL(5, 2),
+      allowNull: false,
+      defaultValue: 0,
+      validate: { min: 0 },
+    },
     account_head_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
@@ -440,6 +460,103 @@ const TdsMaster = sequelize.define(
   }
 );
 
+const StTypeMaster = sequelize.define(
+  "StTypeMaster",
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      primaryKey: true,
+    },
+    code: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      unique: true,
+    },
+    st_type_name: {
+      type: DataTypes.STRING(100),
+      allowNull: false,
+    },
+    tax_percentage: {
+      type: DataTypes.DECIMAL(5, 2),
+      allowNull: false,
+      defaultValue: 0,
+      validate: { min: 0 },
+    },
+    sc_percentage: {
+      type: DataTypes.DECIMAL(5, 2),
+      allowNull: false,
+      defaultValue: 0,
+      validate: { min: 0 },
+    },
+    cess_percentage: {
+      type: DataTypes.DECIMAL(5, 2),
+      allowNull: false,
+      defaultValue: 0,
+      validate: { min: 0 },
+    },
+    hs_cess_percentage: {
+      type: DataTypes.DECIMAL(5, 2),
+      allowNull: false,
+      defaultValue: 0,
+      validate: { min: 0 },
+    },
+    account_head_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: { model: "ledgers", key: "id" },
+    },
+    section_code: DataTypes.STRING(20),
+    ...auditFields,
+  },
+  {
+    tableName: "st_type_masters",
+    indexes: [
+      { fields: ["code"], unique: true },
+      { fields: ["st_type_name"] },
+      { fields: ["account_head_id"] },
+    ],
+  }
+);
+
+const ProfitLossSetting = sequelize.define(
+  "ProfitLossSetting",
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      primaryKey: true,
+    },
+    description: {
+      type: DataTypes.STRING(100),
+      allowNull: false,
+    },
+    ledger_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: { model: "ledgers", key: "id" },
+    },
+    sl_no_1: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+    sl_no: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+    ...auditFields,
+  },
+  {
+    tableName: "profit_loss_settings",
+    indexes: [
+      { fields: ["description"] },
+      { fields: ["ledger_id"] },
+      { fields: ["sl_no_1"] },
+      { fields: ["sl_no"] },
+    ],
+  }
+);
+
 const ReverseChargeMaster = sequelize.define(
   "ReverseChargeMaster",
   {
@@ -452,17 +569,53 @@ const ReverseChargeMaster = sequelize.define(
       type: DataTypes.STRING(100),
       allowNull: false,
     },
+    code: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      unique: true,
+    },
+    assess_value_formula: DataTypes.STRING(255),
+    round_off_formula: DataTypes.STRING(255),
+    round_off_ledger_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: { model: "ledgers", key: "id" },
+    },
+    lorry_freight_formula: DataTypes.STRING(255),
+    lorry_freight_ledger_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: { model: "ledgers", key: "id" },
+    },
+    sgst_formula: DataTypes.STRING(255),
     sgst_ledger_id: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: { model: "ledgers", key: "id" },
     },
+    cgst_formula: DataTypes.STRING(255),
     cgst_ledger_id: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: { model: "ledgers", key: "id" },
     },
+    igst_formula: DataTypes.STRING(255),
     igst_ledger_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: { model: "ledgers", key: "id" },
+    },
+    credit_sgst_ledger_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: { model: "ledgers", key: "id" },
+    },
+    credit_cgst_ledger_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: { model: "ledgers", key: "id" },
+    },
+    credit_igst_ledger_id: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: { model: "ledgers", key: "id" },
@@ -473,9 +626,15 @@ const ReverseChargeMaster = sequelize.define(
     tableName: "reverse_charge_masters",
     indexes: [
       { fields: ["purchase_type"] },
+      { fields: ["code"], unique: true },
+      { fields: ["round_off_ledger_id"] },
+      { fields: ["lorry_freight_ledger_id"] },
       { fields: ["sgst_ledger_id"] },
       { fields: ["cgst_ledger_id"] },
       { fields: ["igst_ledger_id"] },
+      { fields: ["credit_sgst_ledger_id"] },
+      { fields: ["credit_cgst_ledger_id"] },
+      { fields: ["credit_igst_ledger_id"] },
     ],
   }
 );
@@ -626,9 +785,17 @@ LedgerGroup.belongsTo(BsMainGroup, {
   as: "negativeMainGroup",
   foreignKey: "if_negative_group_id",
 });
+LedgerGroup.belongsTo(BsMainGroup, {
+  as: "accountMainGroup",
+  foreignKey: "acc_group_id",
+});
 BsMainGroup.hasMany(LedgerGroup, {
   as: "negativeLedgerGroups",
   foreignKey: "if_negative_group_id",
+});
+BsMainGroup.hasMany(LedgerGroup, {
+  as: "accountLedgerGroups",
+  foreignKey: "acc_group_id",
 });
 
 SubGroup.belongsTo(LedgerGroup, { as: "ledgerGroup", foreignKey: "group_id" });
@@ -656,9 +823,20 @@ BillWiseDetail.belongsTo(Ledger, { as: "ledger", foreignKey: "ledger_id" });
 Ledger.hasMany(TdsMaster, { as: "tdsMasters", foreignKey: "account_head_id" });
 TdsMaster.belongsTo(Ledger, { as: "accountHead", foreignKey: "account_head_id" });
 
+Ledger.hasMany(StTypeMaster, { as: "stTypeMasters", foreignKey: "account_head_id" });
+StTypeMaster.belongsTo(Ledger, { as: "accountHead", foreignKey: "account_head_id" });
+
+Ledger.hasMany(ProfitLossSetting, { as: "profitLossSettings", foreignKey: "ledger_id" });
+ProfitLossSetting.belongsTo(Ledger, { as: "ledger", foreignKey: "ledger_id" });
+
 ReverseChargeMaster.belongsTo(Ledger, { as: "sgstLedger", foreignKey: "sgst_ledger_id" });
 ReverseChargeMaster.belongsTo(Ledger, { as: "cgstLedger", foreignKey: "cgst_ledger_id" });
 ReverseChargeMaster.belongsTo(Ledger, { as: "igstLedger", foreignKey: "igst_ledger_id" });
+ReverseChargeMaster.belongsTo(Ledger, { as: "roundOffLedger", foreignKey: "round_off_ledger_id" });
+ReverseChargeMaster.belongsTo(Ledger, { as: "lorryFreightLedger", foreignKey: "lorry_freight_ledger_id" });
+ReverseChargeMaster.belongsTo(Ledger, { as: "creditSgstLedger", foreignKey: "credit_sgst_ledger_id" });
+ReverseChargeMaster.belongsTo(Ledger, { as: "creditCgstLedger", foreignKey: "credit_cgst_ledger_id" });
+ReverseChargeMaster.belongsTo(Ledger, { as: "creditIgstLedger", foreignKey: "credit_igst_ledger_id" });
 Ledger.hasMany(ReverseChargeMaster, {
   as: "sgstReverseChargeMasters",
   foreignKey: "sgst_ledger_id",
@@ -687,6 +865,8 @@ const auditedModels = [
   VoucherItem,
   BillWiseDetail,
   TdsMaster,
+  StTypeMaster,
+  ProfitLossSetting,
   ReverseChargeMaster,
   SalesTaxForm,
   ClosingStock,
@@ -709,6 +889,8 @@ module.exports = {
   VoucherItem,
   BillWiseDetail,
   TdsMaster,
+  StTypeMaster,
+  ProfitLossSetting,
   ReverseChargeMaster,
   SalesTaxForm,
   ClosingStock,

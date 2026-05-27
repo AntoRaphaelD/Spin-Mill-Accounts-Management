@@ -35,13 +35,40 @@ const cleanItems = (items = []) =>
   items
     .filter((item) => item.ledger_id && (Number(item.debit || 0) > 0 || Number(item.credit || 0) > 0))
     .map((item) => ({
-      ledger_id: item.ledger_id,
+      ledger_id: Number(item.ledger_id),
       debit: Number(item.debit || 0),
       credit: Number(item.credit || 0),
       line_narration: item.line_narration || "",
       is_tax_line: Boolean(item.is_tax_line),
       created_by: item.created_by || null,
     }));
+
+const badRequest = (message) => {
+  const error = new Error(message);
+  error.status = 400;
+  return error;
+};
+
+const validateVoucherPayload = async (body, itemRows) => {
+  if (!body.voucher_no) throw badRequest("Voucher No is required.");
+  if (!body.voucher_date) throw badRequest("Voucher Date is required.");
+  if (!body.voucher_type) throw badRequest("Voucher Type is required.");
+
+  try {
+    Voucher.assertBalancedItems(itemRows);
+  } catch (error) {
+    throw badRequest(error.message);
+  }
+
+  const ledgerIds = [...new Set(itemRows.map((item) => item.ledger_id))];
+  const ledgers = await Ledger.findAll({ where: { id: ledgerIds }, attributes: ["id"] });
+  const foundIds = new Set(ledgers.map((ledger) => Number(ledger.id)));
+  const missingIds = ledgerIds.filter((id) => !foundIds.has(Number(id)));
+
+  if (missingIds.length) {
+    throw badRequest(`Selected ledger does not exist: ${missingIds.join(", ")}.`);
+  }
+};
 
 const voucherController = {
   async list(req, res, next) {
@@ -75,6 +102,7 @@ const voucherController = {
   async create(req, res, next) {
     try {
       const itemRows = cleanItems(req.body.items);
+      await validateVoucherPayload(req.body, itemRows);
       const result = await Voucher.createWithItems(
         {
           voucher_no: req.body.voucher_no,
@@ -107,6 +135,7 @@ const voucherController = {
       }
 
       const itemRows = cleanItems(req.body.items);
+      await validateVoucherPayload(req.body, itemRows);
       const totals = Voucher.assertBalancedItems(itemRows);
       await voucher.update(
         {

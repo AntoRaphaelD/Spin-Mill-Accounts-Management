@@ -1,30 +1,51 @@
-import { FaBalanceScale, FaPrint, FaSignOutAlt, FaSyncAlt, FaUserCircle } from 'react-icons/fa'
+import {
+  FaBalanceScale,
+  FaChevronRight,
+  FaDatabase,
+  FaPrint,
+  FaShieldAlt,
+  FaSignOutAlt,
+  FaSyncAlt,
+  FaUserCircle,
+} from 'react-icons/fa'
 import { flatNavigation, navigation } from '../config/screenConfig'
 
 function AppLayout({ active, user, onNavigate, onRefresh, onLogout, children }) {
   const activeItem = flatNavigation.find((item) => item.id === active) || flatNavigation[0]
   const ActiveIcon = activeItem.icon || FaBalanceScale
+  const initials = String(user || 'KR').slice(0, 2).toUpperCase()
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
+        <div className="sidebar-edge" />
         <div className="brand">
-          <div className="brand-mark"><FaBalanceScale /></div>
+          <div className="brand-mark"><FaDatabase /></div>
           <div>
-            <strong>KR Exports</strong>
-            <span>Accounts 2026-2027</span>
+            <strong>Kayaar</strong>
+            <span>Digital Core</span>
+          </div>
+          <div className="sidebar-pulse" aria-hidden="true">
+            <i />
+            <i />
+            <i />
           </div>
         </div>
         <nav>
           {navigation.map((section) => (
             <div className="nav-section" key={section.title}>
-              <span>{section.title}</span>
+              <button type="button" className="section-head" tabIndex={-1}>
+                <span className="section-dot" />
+                <span>{section.title}</span>
+                <FaChevronRight />
+              </button>
               {section.items.map((item) => {
                 const Icon = item.icon
                 return (
                   <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => onNavigate(item.id)}>
                     <span className="nav-icon"><Icon /></span>
                     <span>{item.label}</span>
+                    <FaChevronRight className="nav-chevron" />
                   </button>
                 )
               })}
@@ -32,9 +53,9 @@ function AppLayout({ active, user, onNavigate, onRefresh, onLogout, children }) 
           ))}
         </nav>
         <div className="sidebar-user">
-          <FaUserCircle />
+          <div className="user-avatar">{initials}</div>
           <div>
-            <span>Signed in as</span>
+            <span>System online</span>
             <strong>{user}</strong>
           </div>
           <button type="button" className="sidebar-logout" onClick={onLogout} aria-label="Logout">
@@ -45,9 +66,16 @@ function AppLayout({ active, user, onNavigate, onRefresh, onLogout, children }) 
 
       <main className="workspace">
         <header className="topbar">
-          <div>
-            <span className="eyebrow">Accounts Management System</span>
-            <h1><ActiveIcon /> {activeItem.label}</h1>
+          <div className="topbar-title">
+            <span className="kayaar-chip">K</span>
+            <div>
+              <span className="eyebrow">Kayaar Exports | Accounts Management System</span>
+              <h1><ActiveIcon /> {activeItem.label}</h1>
+            </div>
+          </div>
+          <div className="top-status" aria-label="Application status">
+            <span><small>Node Status</small><strong><FaShieldAlt /> Secure</strong></span>
+            <span><small>Server Time</small><strong>{new Date().toLocaleTimeString()}</strong></span>
           </div>
           <div className="top-actions">
             <button type="button" onClick={() => window.print()}><FaPrint /> Print</button>
